@@ -18,6 +18,7 @@ const tila = {
 const OLETUSSUODATTIMET = { puolue: null, vaalipiiri: '', vainMinisterit: false, haku: '' };
 
 const $ = (id) => document.getElementById(id);
+const onMobiili = () => matchMedia('(max-width: 720px)').matches; // sama raja kuin style.css
 
 /* ---------------- Geometria ---------------- */
 
@@ -206,6 +207,7 @@ function paivitaSali() {
 
 function paivitaPaneeli() {
   const e = tila.valittu;
+  $('paneeli').classList.toggle('auki', Boolean(e)); // mobiilin alakortti
   $('paneeliTyhja').hidden = Boolean(e);
   $('paneeliSisalto').hidden = !e;
   if (!e) return;
@@ -235,10 +237,33 @@ function paivitaPaneeli() {
   if (twOk) tw.href = e.twitter;
 }
 
+/** Mobiilissa alakortti voi peittää salin: vieritetään sali kortin yläpuolelle. */
+function vieritaSaliEsiin() {
+  if (!onMobiili()) return;
+  const peitto = $('salikartta').getBoundingClientRect().bottom + 8 - $('paneeli').getBoundingClientRect().top;
+  if (peitto > 0) window.scrollBy({ top: peitto });
+}
+
 function valitse(personNumber) {
   tila.valittu = tila.edustajat.find((e) => e.personNumber === personNumber) ?? null;
   paivitaSali();
   paivitaPaneeli();
+  if (tila.valittu) vieritaSaliEsiin();
+}
+
+/**
+ * Puhelimessa paikat ovat pieniä, joten ohi osunut napautus valitsee
+ * lähimmän paikan (enintään `sade` pikselin päästä). Käytössä vain kapealla näytöllä.
+ */
+function lahinPaikka(x, y, sade = 18) {
+  let paras = null;
+  let pieninEtaisyys = sade;
+  for (const nappi of $('salikartta').querySelectorAll('.paikka')) {
+    const r = nappi.getBoundingClientRect();
+    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+    if (d <= pieninEtaisyys) { pieninEtaisyys = d; paras = nappi; }
+  }
+  return paras;
 }
 
 /* ---------------- Sivupalkki ja voimasuhteet ---------------- */
@@ -306,8 +331,16 @@ async function kaynnista() {
 
   // Yksi kuuntelija koko salille (event delegation): klikkaus ja Enter/välilyönti.
   $('salikartta').addEventListener('click', (tapahtuma) => {
-    const nappi = tapahtuma.target.closest('button[data-nro]');
+    const nappi = tapahtuma.target.closest('button[data-nro]')
+      ?? (onMobiili() ? lahinPaikka(tapahtuma.clientX, tapahtuma.clientY) : null);
     if (nappi) valitse(Number(nappi.dataset.nro));
+  });
+
+  // Mobiilin alakortin sulkeminen: kohdistus palaa valittuun paikkaan.
+  $('sulje').addEventListener('click', () => {
+    const paikka = $('salikartta').querySelector('button[aria-pressed="true"]');
+    valitse(null);
+    paikka?.focus({ preventScroll: true });
   });
 }
 

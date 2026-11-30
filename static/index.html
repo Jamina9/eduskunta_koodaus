@@ -12,12 +12,12 @@
 </head>
 <body>
   <header class="ylapalkki">
-    <a class="logo" href="/">
+    <a class="logo" href="./">
       <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 24a12 12 0 0 1 24 0"/><path d="M8 24a7 7 0 0 1 14 0"/><circle cx="15" cy="24" r="1.6" fill="var(--accent)" stroke="none"/></svg>
       <span>Salikartta</span>
     </a>
     <nav aria-label="Päävalikko" class="paavalikko">
-      <a href="/" aria-current="page">Kartta</a>
+      <a href="./" aria-current="page">Kartta</a>
       <a href="#">Edustajat</a>
       <a href="#">Hallitus</a>
       <a href="#">Tilastot</a>
@@ -36,7 +36,7 @@
         <h2 class="otsake">Puolueet</h2>
         <div id="puoluelista" class="puoluelista"></div>
       </div>
-      <div class="ryhma">
+      <div class="ryhma ryhma-vaalipiiri">
         <label for="vaalipiiri" class="otsake">Vaalipiiri</label>
         <select id="vaalipiiri">
           <option value="">Kaikki vaalipiirit</option>
@@ -69,8 +69,11 @@
       </div>
     </section>
 
-    <aside class="kortti paneeli" aria-labelledby="valittu-otsake" aria-live="polite">
-      <p id="valittu-otsake" class="otsake">Valittu edustaja</p>
+    <aside id="paneeli" class="kortti paneeli" aria-labelledby="valittu-otsake" aria-live="polite">
+      <div class="paneeli-yla">
+        <p id="valittu-otsake" class="otsake">Valittu edustaja</p>
+        <button id="sulje" type="button" class="sulje" aria-label="Sulje edustajan tiedot">✕</button>
+      </div>
       <div id="paneeliTyhja" class="hiljainen">Klikkaa mitä tahansa paikkaa salissa.</div>
       <div id="paneeliSisalto" hidden>
         <div class="henkilo">

@@ -10,15 +10,15 @@ Ryhmän yhteinen repo, johon tallennetaan Tietojärjestelmien kehittäminen -kur
 
 Linkki näyttää aina `main`-haaran uusimman version, eikä sen katsomiseen tarvitse asentaa mitään. Ilman Flask-palvelinta sivu lukee datan suoraan `mps.json`- ja `puolueet.json`-tiedostoista.
 
-> Linkki toimii, kun repon omistaja on ottanut GitHub Pagesin käyttöön: **Settings → Pages → Build and deployment → Source: *Deploy from a branch* → Branch: `main`, kansio `/ (root)` → Save**. Julkaisu kestää ensimmäisellä kerralla 1–2 minuuttia.
+> Sivu julkaistaan GitHub Pagesilla (`main`, kansio `/ (root)`) ja päivittyy 1–2 minuutissa, kun `main` muuttuu.
 
 ## Tiimi
 
 | Rooli | Nimi |
 |---|---|
-| Product Owner (sprintti 2) | Julia Nirhamo |
-| Scrum Master | Jamina Mäkinen |
-| Kehittäjät | Kasperi Toivio, Edla Vensu, Aleksi Manssila, Julia Nirhamo |
+| Product Owner | Julia Nirhamo |
+| Scrum Master | Kasperi Toivio |
+| Kehittäjät | Edla Vensu, Jamina Mäkinen, Aleksi Manssila |
 
 Product backlog, sprint backlogit ja retrot ovat tiimin Excelissä *Scrum pohjat.xlsx*.
 
@@ -90,9 +90,10 @@ window.salikartta.tyhjennaSuodattimet();
 | Ominaisuus | User story | Tila |
 |---|---|---|
 | Datan integrointi (Flask + REST) | – | ✅ |
-| Salikartta paikkanumeron mukaan | ID 11 | ✅ |
-| Hallitus/oppositio salikartassa | ID 9 | ✅ |
+| Salikartta paikkanumeron mukaan | ID 14 | ✅ |
+| Hallitus/oppositio salikartassa | ID 9 (salikarttaosuus) | ✅ |
+| Ministerit omana listanaan | ID 9 / ID 6 | 🔜 |
 | Suodattimet + nimihaku | ID 3 | ✅ perus |
-| Mobiilinäkymä | – | 🔜 |
+| Mobiilinäkymä | – | ✅ |
 | Edustajien kuvat | – | 🔜 (Edla) |
 | Kahden edustajan vertailu | ID 10 | 🔜 sprintti 3 |

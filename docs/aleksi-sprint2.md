@@ -1,6 +1,6 @@
 # Aleksin devausvaiheet – Sprint 2 (23.–29.11.2026)
 
-Projekti: **Salikartta** · Product Owner: Julia Nirhamo · Tiimi: Kasperi Toivio, Edla Vensu, Jamina Mäkinen, Aleksi Manssila, Julia Nirhamo
+Projekti: **Salikartta** · Product Owner: Julia Nirhamo · Scrum Master: Kasperi Toivio · Tiimi: Kasperi Toivio, Edla Vensu, Jamina Mäkinen, Aleksi Manssila, Julia Nirhamo
 
 ## Mistä nämä tulevat
 
@@ -15,8 +15,8 @@ Projekti: **Salikartta** · Product Owner: Julia Nirhamo · Tiimi: Kasperi Toivi
 
 | ID | Käyttäjätarina | Prioriteetti | Sprintti |
 |---|---|---|---|
-| 11 | Opiskelijana haluan nähdä edustajat istuntosalin kartalla paikkanumeron mukaan, jotta hahmotan salin rakenteen. | high | **2 (tämä)** |
-| 9 | Käyttäjänä haluan nähdä ministerit omana listanaan sekä sen, mitkä puolueet ovat hallituksessa ja mitkä oppositiossa. *(Backlogissa: "yhdistetään salikarttaan (ID 11)")* | high | **2 – vain salikarttaosuus** |
+| 14 (ent. 11) | Opiskelijana haluan nähdä edustajat istuntosalin kartalla paikkanumeron mukaan, jotta hahmotan salin rakenteen. | high | **2 (tämä)** |
+| 9 | Käyttäjänä haluan nähdä ministerit omana listanaan sekä sen, mitkä puolueet ovat hallituksessa ja mitkä oppositiossa. *(Backlogissa: "yhdistetään salikarttaan (ID 11, nyk. ID 14)")* | high | **2 – vain salikarttaosuus** |
 | 10 | Käyttäjänä haluan vertailla kahta edustajaa rinnakkain, jotta näen heidän tietojensa erot yhdellä silmäyksellä. | low | 3 (myöhemmin) |
 
 ## Tavoite: miltä valmiin pitää näyttää
@@ -159,7 +159,7 @@ HALLITUS = {e["party"] for e in EDUSTAJAT if e["minister"]}
 
 ✅ Valmis, kun staattinen sivu näyttää mallin kaltaiselta, eikä 390 px leveydellä tule vaakavieritystä.
 
-### Vaihe 5 – Salin geometria ja paikkojen piirto *(Salikartan teknillinen työstäminen + ID 11)*
+### Vaihe 5 – Salin geometria ja paikkojen piirto *(Salikartan teknillinen työstäminen + ID 14)*
 1. `api.js`: `haeEdustajat()` → `fetch('/api/edustajat').then(r => r.json())`.
 2. `salikartta.js`: laske 199 paikalle sijainnit puoliympyrän riveille. Logiikan voi ottaa mallista: 8 riviä, ulommilla riveillä enemmän paikkoja.
 
@@ -234,6 +234,8 @@ function laskePaikat(maara = 199, rivit = 8) {
 - Paikkanapin koko on suhteessa salin leveyteen (`width: 2.6%`), joten sali skaalautuu itsestään.
 
 ✅ Valmis, kun Chrome DevToolsin iPhone-näkymässä (390×844) kaikki toimii eikä tule vaakavieritystä.
+
+**Toteutettu:** testattu 320, 360 ja 390 px:n leveyksillä Chromessa. Ohi osunut napautus valitsee lähimmän paikan, ja sali vierittyy alakortin yläpuolelle.
 
 ### Vaihe 10 – Testaus, PR ja sprint review
 - [ ] Kaikki 4 endpointia testattu selaimessa
