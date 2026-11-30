@@ -26,14 +26,17 @@ Product backlog, sprint backlogit ja retrot ovat tiimin Excelissä *Scrum pohjat
 
 ```
 eduskunta_koodaus/
-├── index.html            # ohjaa static/index.html-sivulle (GitHub Pages)
+├── index.html            # ohjaa etusivulle (GitHub Pages)
 ├── app.py                # Flask-palvelin + REST-rajapinta
 ├── test_app.py           # rajapinnan testit
 ├── requirements.txt
 ├── mps.json              # DATA: 200 kansanedustajaa (kurssin datapaketti)
 ├── puolueet.json         # puolueiden nimet, lyhenteet ja värit
 ├── seating.json          # istumajärjestys mps.json:sta johdettuna
+├── sorttaus.py           # Kassun haku- ja lajittelutyökalu (myös komentorivillä)
+├── seating_enriched.json # sorttaus.py:n Wikidatasta hakemat lisätiedot
 ├── static/
+│   ├── etusivu.html      # Jaminan etusivu
 │   ├── index.html        # Salikartta-sivu
 │   ├── css/style.css
 │   └── js/
@@ -50,6 +53,9 @@ eduskunta_koodaus/
 - `seatNumber` 0 on puhemies. Paikat 1–199 kulkevat salissa rivi kerrallaan edestä taakse ja vasemmalta oikealle.
 - Edustajien kuvat (`picture`) eivät aukea eduskunnan palvelimelta, joten sivu näyttää toistaiseksi nimikirjaimet.
 
+- **`seating_enriched.json`** on Kassun `sorttaus.py`:n tuottama: `sukupuoli, syntymaaika, ika, vaalipiiri, koulutus, ammatti` (Wikidata, haettu 30.11.2026). Ikä on hakupäivän ikä, joten päivitä tiedosto tarvittaessa: `python sorttaus.py` → valinta 10.
+- Vaalipiiri näytetään aina kurssin datasta, koska Wikidatassa se voi olla myöhemmältä vaalikaudelta. Koulutus puuttuu Wikidatasta 115 edustajalta, ja muu ammatti kuin poliitikko löytyy 70:ltä.
+
 ## Aja omalla koneella
 
 ```bash
@@ -64,7 +70,7 @@ python -m unittest -v              # testit
 
 | Endpoint | Palauttaa |
 |---|---|
-| `GET /api/edustajat` | kaikki edustajat paikkajärjestyksessä; suodattimet `?puolue=sd&vaalipiiri=Helsinki&ministeri=1` |
+| `GET /api/edustajat` | kaikki edustajat paikkajärjestyksessä; suodattimet `?puolue=sd&vaalipiiri=Helsinki&ministeri=1&sukupuoli=nainen&ika_min=30&ika_max=50&ammatti=opettaja&koulutus=maisteri&haku=nimi`; järjestys `?lajittelu=ika&laskeva=1` (`paikka, sukunimi, ika, sukupuoli, puolue, vaalipiiri`) |
 | `GET /api/edustajat/<personNumber>` | yksi edustaja tai 404 |
 | `GET /api/puolueet` | `koodi, nimi, lyhenne, vari, paikat, hallitus` |
 | `GET /api/vaalipiirit` | vaalipiirit aakkosjärjestyksessä |
@@ -93,7 +99,10 @@ window.salikartta.tyhjennaSuodattimet();
 | Salikartta paikkanumeron mukaan | ID 14 | ✅ |
 | Hallitus/oppositio salikartassa | ID 9 (salikarttaosuus) | ✅ |
 | Ministerit omana listanaan | ID 9 / ID 6 | 🔜 |
-| Suodattimet + nimihaku | ID 3 | ✅ perus |
+| Edustajalista vaalipiireittäin, puolueen mukaan rajattuna | ID 1 | ✅ |
+| Suodattimet: puolue, vaalipiiri, ikä, sukupuoli, nimi | ID 3 | ✅ |
+| Ammattihaku | ID 11 | ✅ |
+| Jaminan etusivu | – | ✅ |
 | Mobiilinäkymä | – | ✅ |
 | Edustajien kuvat | – | 🔜 (Edla) |
 | Kahden edustajan vertailu | ID 10 | 🔜 sprintti 3 |

@@ -107,9 +107,9 @@ h1, .logo span { font-family: 'Space Grotesk', sans-serif; font-weight: 700; let
 }
 
 /* ---------- Suodattimet ---------- */
-.suodattimet { flex: 1 1 240px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+.suodattimet { flex: 1 1 300px; min-width: 240px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
 .ryhma { display: flex; flex-direction: column; gap: 6px; }
-.puoluelista { display: flex; flex-direction: column; gap: 2px; }
+.puoluelista { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .puolue {
   display: flex;
   align-items: center;
@@ -266,6 +266,39 @@ select {
   font-weight: 600;
 }
 
+/* ---------- Lisäehdot ja edustajalista ---------- */
+.lisaehdot summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.lisaehdot summary::before { content: '+'; width: 20px; color: var(--accent); font-size: 18px; }
+.lisaehdot[open] summary::before { content: '–'; }
+.lisaehdot summary::-webkit-details-marker { display: none; }
+.lisaehdot-sisalto { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.ryhma-ala { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; color: var(--muted); }
+.ryhma-ala input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: var(--radius-ctrl); font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); }
+.ryhma-ala select { font-size: 15px; }
+.ryhma-ala input:focus-visible, .lisaehdot summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ikavali { display: flex; align-items: center; gap: 8px; }
+
+.tiedot .levea { grid-column: 1 / -1; }
+
+.edustajat { flex: 1 1 100%; min-width: 0; padding: 24px 28px; scroll-margin-top: 16px; }
+.edustajat-yla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.edustajat-yla h2 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; }
+.lajittelu { display: flex; align-items: center; gap: 10px; }
+.lajittelu .nappi { white-space: nowrap; }
+.edustajalista { max-height: 520px; overflow-y: auto; border-top: 1px solid var(--border); }
+.listaryhma { position: sticky; top: 0; margin: 0; padding: 10px 8px 6px; background: var(--surface); font-size: 14px; border-bottom: 1px solid var(--border); }
+.edustajarivi {
+  display: grid; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 8px;
+  grid-template-columns: 12px minmax(0, 2fr) 56px 56px minmax(0, 1.3fr) minmax(0, 2fr);
+  border: 0; border-bottom: 1px solid var(--border); background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.edustajarivi:hover { background: var(--bg); }
+.edustajarivi:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.edustajarivi .pallo { width: 12px; height: 12px; border-radius: 50%; }
+.r-nimi, .r-puolue { font-weight: 600; }
+.r-ika { font-variant-numeric: tabular-nums; }
+.r-piiri, .r-ammatti { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Sulkunappi näkyy vain mobiilin alakortissa */
 .paneeli-yla { display: flex; align-items: center; justify-content: space-between; }
 .sulje { display: none; width: 44px; height: 44px; margin: -12px -12px -12px 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
@@ -336,4 +369,13 @@ select {
   .toiminnot-rivi { flex: 1.4; }
   .toiminnot-rivi .nappi { padding: 0 10px; white-space: nowrap; }
   .vinkki { display: none; }
+
+  .lisaehdot { flex: 1 1 100%; min-width: 0; }
+  .ryhma-ala input, .ryhma-ala select { font-size: 16px; }
+  .edustajat { padding: 16px 12px; }
+  .lajittelu { flex: 1 1 100%; min-width: 0; gap: 8px; }
+  .lajittelu .nappi { padding: 0 10px; }
+  .lajittelu select { flex: 1; min-width: 0; }
+  .edustajarivi { grid-template-columns: 12px minmax(0, 1fr) auto 44px; gap: 10px; }
+  .r-piiri, .r-ammatti { display: none; }
 }

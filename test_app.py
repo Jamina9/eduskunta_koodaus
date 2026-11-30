@@ -14,8 +14,9 @@ class RajapintaTestit(unittest.TestCase):
         return r.get_json()
 
     def test_etusivu(self):
-        with self.c.get("/") as r:
-            self.assertEqual(r.status_code, 200)
+        for polku in ("/", "/index.html"):
+            with self.c.get(polku) as r:
+                self.assertEqual(r.status_code, 200)
 
     def test_kaikki_edustajat_paikkajarjestyksessa(self):
         d = self.hae("/api/edustajat")
@@ -29,6 +30,23 @@ class RajapintaTestit(unittest.TestCase):
         self.assertTrue(d)
         self.assertTrue(all(e["party"] == "sd" and e["constituency"] == "Helsinki" for e in d))
         self.assertEqual(self.hae("/api/edustajat?puolue=eiole"), [])
+
+    def test_lisatiedot(self):
+        for e in self.hae("/api/edustajat"):
+            self.assertIn(e["sukupuoli"], {"mies", "nainen"})
+            self.assertGreater(e["ika"], 17)
+            self.assertTrue(e["ammatti"])
+
+    def test_sorttaustyokalu(self):
+        naiset = self.hae("/api/edustajat?sukupuoli=nainen")
+        self.assertEqual(len(naiset), 92)
+        self.assertTrue(all(30 <= e["ika"] <= 40 for e in self.hae("/api/edustajat?ika_min=30&ika_max=40")))
+        self.assertTrue(all(any("opettaja" in x.lower() for x in e["ammatti"])
+                            for e in self.hae("/api/edustajat?ammatti=opettaja")))
+        self.assertTrue(self.hae("/api/edustajat?koulutus=maisteri"))
+        iat = [e["ika"] for e in self.hae("/api/edustajat?lajittelu=ika&laskeva=1")]
+        self.assertEqual(iat, sorted(iat, reverse=True))
+        self.assertIn("virhe", self.hae("/api/edustajat?lajittelu=eiole", status=400))
 
     def test_yksi_edustaja(self):
         self.assertEqual(self.hae("/api/edustajat/1467")["last"], "Huru")

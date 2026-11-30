@@ -13,9 +13,21 @@ const tila = {
   vaalipiiri: '',         // '' = kaikki
   vainMinisterit: false,
   haku: '',               // nimihaku, kirjainkoolla ei väliä
+  // Kassun sorttaustyökalun ehdot (sorttaus.py)
+  sukupuoli: '',          // 'mies' | 'nainen' | ''
+  ikaMin: null,           // numero tai null
+  ikaMax: null,
+  koulutus: '',           // osa tutkinnon tai oppilaitoksen nimestä
+  ammatti: '',            // osa ammatin nimestä
+  // Edustajalistan järjestys
+  lajittelu: 'sukunimi',
+  laskeva: false,
 };
 
-const OLETUSSUODATTIMET = { puolue: null, vaalipiiri: '', vainMinisterit: false, haku: '' };
+const OLETUSSUODATTIMET = {
+  puolue: null, vaalipiiri: '', vainMinisterit: false, haku: '',
+  sukupuoli: '', ikaMin: null, ikaMax: null, koulutus: '', ammatti: '',
+};
 
 const $ = (id) => document.getElementById(id);
 const onMobiili = () => matchMedia('(max-width: 720px)').matches; // sama raja kuin style.css
@@ -75,11 +87,20 @@ function paikanNimi(e) {
 /** Osuuko edustaja nykyisiin suodattimiin. */
 function osuu(e) {
   const haku = tila.haku.trim().toLocaleLowerCase('fi');
+  const sisaltaa = (lista, hakusana) => {
+    const h = hakusana.trim().toLocaleLowerCase('fi');
+    return !h || lista.some((x) => x.toLocaleLowerCase('fi').includes(h));
+  };
   return (
     (!tila.puolue || e.party === tila.puolue) &&
     (!tila.vaalipiiri || e.constituency === tila.vaalipiiri) &&
     (!tila.vainMinisterit || e.minister) &&
-    (!haku || koko_nimi(e).toLocaleLowerCase('fi').includes(haku))
+    (!haku || koko_nimi(e).toLocaleLowerCase('fi').includes(haku)) &&
+    (!tila.sukupuoli || e.sukupuoli === tila.sukupuoli) &&
+    (tila.ikaMin === null || (e.ika !== null && e.ika >= tila.ikaMin)) &&
+    (tila.ikaMax === null || (e.ika !== null && e.ika <= tila.ikaMax)) &&
+    sisaltaa(e.koulutus, tila.koulutus) &&
+    sisaltaa(e.ammatti, tila.ammatti)
   );
 }
 
@@ -92,6 +113,7 @@ function osuu(e) {
  *   asetaSuodatin({ puolue: 'sd' })
  *   asetaSuodatin({ vaalipiiri: 'Helsinki', vainMinisterit: true })
  *   asetaSuodatin({ haku: 'marin' })
+ *   asetaSuodatin({ sukupuoli: 'nainen', ikaMin: 30, ikaMax: 40, ammatti: 'opettaja' })
  *
  * Annetut kentät muuttuvat, muut pysyvät ennallaan. Palauttaa osumien määrän.
  */
@@ -104,7 +126,9 @@ export function asetaSuodatin(muutokset = {}) {
     tila[avain] = muutokset[avain] ?? OLETUSSUODATTIMET[avain];
   }
   paivitaSuodatinKontrollit();
-  return paivitaSali();
+  const osumia = paivitaSali();
+  piirraLista();
+  return osumia;
 }
 
 /** Palauttaa kaikki suodattimet oletuksiin. */
@@ -125,7 +149,10 @@ function paivitaSuodatinKontrollit() {
   }
   $('vaalipiiri').value = tila.vaalipiiri;
   $('vainMinisterit').checked = tila.vainMinisterit;
-  if ($('haku').value !== tila.haku) $('haku').value = tila.haku;
+  for (const id of ['haku', 'sukupuoli', 'koulutus', 'ammatti', 'ikaMin', 'ikaMax']) {
+    const arvo = String(tila[id] ?? '');
+    if ($(id).value !== arvo) $(id).value = arvo;
+  }
 }
 
 function kytkeSuodattimet() {
@@ -138,7 +165,24 @@ function kytkeSuodattimet() {
   $('vaalipiiri').addEventListener('change', (t) => asetaSuodatin({ vaalipiiri: t.target.value }));
   $('vainMinisterit').addEventListener('change', (t) => asetaSuodatin({ vainMinisterit: t.target.checked }));
   $('haku').addEventListener('input', (t) => asetaSuodatin({ haku: t.target.value }));
+  $('sukupuoli').addEventListener('change', (t) => asetaSuodatin({ sukupuoli: t.target.value }));
+  for (const id of ['koulutus', 'ammatti']) {
+    $(id).addEventListener('input', (t) => asetaSuodatin({ [id]: t.target.value }));
+  }
+  for (const id of ['ikaMin', 'ikaMax']) {
+    // change eikä input: puoliksi kirjoitettu luku ei suodata kesken kirjoittamisen
+    $(id).addEventListener('change', (t) =>
+      asetaSuodatin({ [id]: t.target.value === '' ? null : Number(t.target.value) }));
+  }
   $('tyhjenna').addEventListener('click', tyhjennaSuodattimet);
+  $('lajittelu').addEventListener('change', (t) => { tila.lajittelu = t.target.value; piirraLista(); });
+  $('suunta').addEventListener('click', () => { tila.laskeva = !tila.laskeva; piirraLista(); });
+  $('edustajalista').addEventListener('click', (t) => {
+    const nappi = t.target.closest('button[data-nro]');
+    if (!nappi) return;
+    valitse(Number(nappi.dataset.nro));
+    if (!onMobiili()) $('paneeli').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
 }
 
 /* ---------------- Salin piirto ---------------- */
@@ -228,8 +272,11 @@ function paivitaPaneeli() {
 
   $('pVaalipiiri').textContent = e.constituency;
   $('pPaikka').textContent = puhemies ? 'Puhemies' : e.seatNumber;
-  $('pVuosi').textContent = e.bornYear;
-  $('pIka').textContent = `${new Date().getFullYear() - e.bornYear} v`;
+  // Wikidatan syntymäaika on tarkempi kuin kurssin datan pelkkä vuosi
+  $('pVuosi').textContent = e.syntymaaika?.slice(0, 4) ?? e.bornYear;
+  $('pIka').textContent = `${e.ika ?? new Date().getFullYear() - e.bornYear} v`;
+  $('pAmmatti').textContent = ammatit(e) || '–';
+  $('pKoulutus').textContent = e.koulutus.join(', ') || 'Ei tiedossa';
 
   const tw = $('pTwitter');
   const twOk = /^https:\/\/(www\.)?(twitter|x)\.com\//.test(e.twitter ?? '');
@@ -264,6 +311,83 @@ function lahinPaikka(x, y, sade = 18) {
     if (d <= pieninEtaisyys) { pieninEtaisyys = d; paras = nappi; }
   }
   return paras;
+}
+
+/* ---------------- Edustajalista (lajittelu kuten sorttaus.py) ---------------- */
+
+const vertaaTekstia = (a, b) => a.localeCompare(b, 'fi');
+const nimenMukaan = (a, b) => vertaaTekstia(a.last, b.last) || vertaaTekstia(a.first, b.first);
+
+const LAJITTELUT = {
+  sukunimi: nimenMukaan,
+  ika: (a, b) => a.ika - b.ika || nimenMukaan(a, b),
+  sukupuoli: (a, b) => vertaaTekstia(a.sukupuoli ?? '', b.sukupuoli ?? '') || nimenMukaan(a, b),
+  puolue: (a, b) => vertaaTekstia(puolueOf(a).lyhenne, puolueOf(b).lyhenne) || nimenMukaan(a, b),
+  vaalipiiri: (a, b) => vertaaTekstia(a.constituency, b.constituency) || nimenMukaan(a, b),
+  paikka: (a, b) => a.seatNumber - b.seatNumber,
+};
+
+/** Väliotsikko, kun lista on lajiteltu ryhmittäin. */
+const RYHMAT = {
+  vaalipiiri: (e) => e.constituency,
+  puolue: (e) => puolueOf(e).nimi,
+  sukupuoli: (e) => ({ mies: 'Miehet', nainen: 'Naiset' })[e.sukupuoli] ?? 'Ei tiedossa',
+};
+
+/** "poliitikko" on kaikilla, joten se näytetään vain jos muuta ei ole. */
+function ammatit(e) {
+  const muut = e.ammatti.filter((x) => x !== 'poliitikko');
+  return (muut.length ? muut : e.ammatti).join(', ');
+}
+
+function piirraLista() {
+  const osumat = tila.edustajat.filter(osuu).sort(LAJITTELUT[tila.lajittelu]);
+  if (tila.laskeva) osumat.reverse();
+
+  $('suunta').textContent = tila.laskeva ? '↓ Laskeva' : '↑ Nouseva';
+
+  const iat = osumat.map((e) => e.ika).filter((x) => x !== null);
+  const keskiIka = iat.length ? (iat.reduce((s, x) => s + x, 0) / iat.length).toFixed(1).replace('.', ',') : '–';
+  const naisia = osumat.filter((e) => e.sukupuoli === 'nainen').length;
+  const miehia = osumat.filter((e) => e.sukupuoli === 'mies').length;
+  const ministereita = osumat.filter((e) => e.minister).length;
+  $('listaTilasto').textContent =
+    `${osumat.length} edustajaa · keski-ikä ${keskiIka} v · naisia ${naisia}, miehiä ${miehia} · ministereitä ${ministereita}`;
+
+  const el = (tagi, luokka, teksti) => Object.assign(document.createElement(tagi), { className: luokka, textContent: teksti ?? '' });
+  const palat = [];
+  let ryhma = null;
+  for (const e of osumat) {
+    const nimi = RYHMAT[tila.lajittelu]?.(e);
+    if (nimi && nimi !== ryhma) {
+      ryhma = nimi;
+      const lkm = osumat.filter((x) => RYHMAT[tila.lajittelu](x) === nimi).length;
+      palat.push(el('h3', 'listaryhma', `${nimi} (${lkm})`));
+    }
+    const p = puolueOf(e);
+    const nappi = el('button', 'edustajarivi');
+    nappi.type = 'button';
+    nappi.dataset.nro = e.personNumber;
+    const pallo = el('span', 'pallo');
+    pallo.style.background = p.vari;
+    pallo.setAttribute('aria-hidden', 'true');
+    nappi.append(
+      pallo,
+      el('span', 'r-nimi', `${e.last}, ${e.first}${e.minister ? ' ★' : ''}`),
+      el('span', 'r-puolue', p.lyhenne),
+      el('span', 'r-ika', e.ika === null ? '–' : `${e.ika} v`),
+      el('span', 'r-piiri', e.constituency),
+      el('span', 'r-ammatti', ammatit(e)),
+    );
+    palat.push(nappi);
+  }
+  if (!osumat.length) palat.push(el('p', 'hiljainen', 'Ei osumia näillä ehdoilla.'));
+  $('edustajalista').replaceChildren(...palat);
+}
+
+function piirraAmmattiehdotukset() {
+  const kaikki = new Set(tila.edustajat.flatMap((e) => e.ammatti));
+  $('ammattilista').replaceChildren(...[...kaikki].sort(vertaaTekstia).map((a) => new Option('', a)));
 }
 
 /* ---------------- Sivupalkki ja voimasuhteet ---------------- */
@@ -322,6 +446,10 @@ async function kaynnista() {
     paivitaSuodatinKontrollit();
     paivitaSali();
     paivitaPaneeli();
+    piirraAmmattiehdotukset();
+    piirraLista();
+    // Etusivun napit: index.html#edustajat ja #suodattimet
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (virhe) {
     console.error(virhe);
     const el = $('virhe');

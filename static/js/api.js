@@ -22,10 +22,24 @@ let paikallinen = null;
 
 function paikallinenData() {
   paikallinen ??= (async () => {
-    const [edustajat, puolueTaulu] = await Promise.all([
+    const [mps, puolueTaulu, lisatiedot] = await Promise.all([
       haeJson('../mps.json'),
       haeJson('../puolueet.json'),
+      haeJson('../seating_enriched.json').catch(() => []), // sivu toimii ilmankin
     ]);
+    // Kassun työkalun hakemat lisätiedot samalla tavalla kuin app.py:ssä
+    const lisat = new Map(lisatiedot.map((m) => [m.hetekaId, m]));
+    const edustajat = mps.map((e) => {
+      const l = lisat.get(e.personNumber) ?? {};
+      return {
+        ...e,
+        sukupuoli: l.sukupuoli ?? null,
+        syntymaaika: l.syntymaaika ?? null,
+        ika: l.ika ?? null,
+        koulutus: l.koulutus ?? [],
+        ammatti: l.ammatti ?? [],
+      };
+    });
     const hallitus = new Set(edustajat.filter((e) => e.minister).map((e) => e.party));
     const puolue = (koodi) => ({
       koodi,

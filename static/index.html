@@ -12,13 +12,13 @@
 </head>
 <body>
   <header class="ylapalkki">
-    <a class="logo" href="./">
+    <a class="logo" href="etusivu.html">
       <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 24a12 12 0 0 1 24 0"/><path d="M8 24a7 7 0 0 1 14 0"/><circle cx="15" cy="24" r="1.6" fill="var(--accent)" stroke="none"/></svg>
       <span>Salikartta</span>
     </a>
     <nav aria-label="Päävalikko" class="paavalikko">
-      <a href="./" aria-current="page">Kartta</a>
-      <a href="#">Edustajat</a>
+      <a href="index.html" aria-current="page">Kartta</a>
+      <a href="#edustajat">Edustajat</a>
       <a href="#">Hallitus</a>
       <a href="#">Tilastot</a>
     </nav>
@@ -31,7 +31,7 @@
 
   <main class="asettelu">
     <!-- Suodattimet: kaikki kulkevat asetaSuodatin()-funktion kautta (salikartta.js) -->
-    <aside class="kortti suodattimet" aria-label="Suodattimet">
+    <aside id="suodattimet" class="kortti suodattimet" aria-label="Suodattimet">
       <div class="ryhma">
         <h2 class="otsake">Puolueet</h2>
         <div id="puoluelista" class="puoluelista"></div>
@@ -46,6 +46,37 @@
         <input id="vainMinisterit" type="checkbox">
         <span>Vain ministerit</span>
       </label>
+      <!-- Kassun sorttaustyökalun ehdot -->
+      <details class="lisaehdot">
+        <summary>Lisää ehtoja</summary>
+        <div class="lisaehdot-sisalto">
+          <div class="ryhma-ala">
+            <label for="sukupuoli">Sukupuoli</label>
+            <select id="sukupuoli">
+              <option value="">Kaikki</option>
+              <option value="nainen">Nainen</option>
+              <option value="mies">Mies</option>
+            </select>
+          </div>
+          <div class="ryhma-ala">
+            <span id="ika-otsikko">Ikä</span>
+            <div class="ikavali" role="group" aria-labelledby="ika-otsikko">
+              <input id="ikaMin" type="number" min="18" max="120" inputmode="numeric" placeholder="alkaen" aria-label="Ikä alkaen">
+              <span aria-hidden="true">–</span>
+              <input id="ikaMax" type="number" min="18" max="120" inputmode="numeric" placeholder="asti" aria-label="Ikä enintään">
+            </div>
+          </div>
+          <div class="ryhma-ala">
+            <label for="ammatti">Ammatti</label>
+            <input id="ammatti" type="text" list="ammattilista" placeholder="esim. opettaja" autocomplete="off">
+            <datalist id="ammattilista"></datalist>
+          </div>
+          <div class="ryhma-ala">
+            <label for="koulutus">Koulutus</label>
+            <input id="koulutus" type="text" placeholder="esim. maisteri" autocomplete="off">
+          </div>
+        </div>
+      </details>
       <button id="tyhjenna" type="button" class="nappi toissijainen">Tyhjennä suodattimet</button>
     </aside>
 
@@ -92,6 +123,8 @@
           <div><dt>Paikka</dt><dd id="pPaikka"></dd></div>
           <div><dt>Syntymävuosi</dt><dd id="pVuosi"></dd></div>
           <div><dt>Ikä</dt><dd id="pIka"></dd></div>
+          <div class="levea"><dt>Ammatti</dt><dd id="pAmmatti"></dd></div>
+          <div class="levea"><dt>Koulutus</dt><dd id="pKoulutus"></dd></div>
         </dl>
         <div class="toiminnot">
           <a id="pProfiili" href="#" class="nappi ensisijainen">Avaa profiili</a>
@@ -107,6 +140,27 @@
       </div>
       <p class="pieni hiljainen vinkki">Vinkki: paikkoja voi selata myös Tab-näppäimellä ja valita Enterillä.</p>
     </aside>
+
+    <!-- Edustajalista: samat suodattimet kuin salissa, lajittelu kuten sorttaus.py -->
+    <section id="edustajat" class="kortti edustajat" aria-labelledby="edustajat-otsikko">
+      <div class="edustajat-yla">
+        <h2 id="edustajat-otsikko">Edustajat</h2>
+        <div class="lajittelu">
+          <label for="lajittelu">Järjestä</label>
+          <select id="lajittelu">
+            <option value="sukunimi">Sukunimi</option>
+            <option value="ika">Ikä</option>
+            <option value="sukupuoli">Sukupuoli</option>
+            <option value="puolue">Puolue</option>
+            <option value="vaalipiiri">Vaalipiiri</option>
+            <option value="paikka">Paikka</option>
+          </select>
+          <button id="suunta" type="button" class="nappi toissijainen">↑ Nouseva</button>
+        </div>
+      </div>
+      <p id="listaTilasto" class="pieni hiljainen" aria-live="polite"></p>
+      <div id="edustajalista" class="edustajalista"></div>
+    </section>
   </main>
 
   <p id="virhe" class="virhe" role="alert" hidden></p>

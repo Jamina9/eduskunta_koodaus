@@ -7,6 +7,8 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, request
 
+from sorttaus import filter_members, sort_members  # Kassun lajittelutyökalu
+
 HAKEMISTO = Path(__file__).parent
 
 app = Flask(__name__, static_folder="static", static_url_path="")
@@ -14,6 +16,24 @@ app.json.ensure_ascii = False  # ääkköset sellaisenaan JSON-vastauksiin
 
 with open(HAKEMISTO / "mps.json", encoding="utf-8") as f:
     EDUSTAJAT = json.load(f)
+
+# Kassun työkalun Wikidatasta hakemat lisätiedot (python sorttaus.py).
+# Sivu toimii myös ilman tiedostoa, silloin lisätiedot ovat tyhjiä.
+LISATIETOTIEDOSTO = HAKEMISTO / "seating_enriched.json"
+LISATIEDOT = {}
+if LISATIETOTIEDOSTO.exists():
+    with open(LISATIETOTIEDOSTO, encoding="utf-8") as f:
+        LISATIEDOT = {m["hetekaId"]: m for m in json.load(f)}
+
+for e in EDUSTAJAT:
+    lisa = LISATIEDOT.get(e["personNumber"], {})
+    e["sukupuoli"] = lisa.get("sukupuoli")
+    e["syntymaaika"] = lisa.get("syntymaaika")
+    e["ika"] = lisa.get("ika")
+    e["koulutus"] = lisa.get("koulutus") or []
+    e["ammatti"] = lisa.get("ammatti") or []
+
+LAJITTELUT = {"paikka", "sukunimi", "ika", "sukupuoli", "puolue", "vaalipiiri"}
 
 # Puoluekoodi -> {nimi, lyhenne, vari}. Sama tiedosto on käytössä myös
 # selaimessa, kun sivua katsotaan ilman palvelinta (ks. static/js/api.js).
@@ -34,9 +54,18 @@ def puolue_tiedot(koodi):
     return {"koodi": koodi, **tiedot, "hallitus": koodi in HALLITUS}
 
 
+def tyokalumuoto(e):
+    """Edustaja siinä muodossa, jota sorttaus.py käyttää (firstname, lastname, vaalipiiri...).
+
+    Vaalipiiri otetaan kurssin datasta: Wikidatassa se voi olla myöhemmältä vaalikaudelta.
+    """
+    return {**e, "firstname": e["first"], "lastname": e["last"], "vaalipiiri": e["constituency"]}
+
+
 @app.get("/")
 def etusivu():
-    return app.send_static_file("index.html")
+    """Jaminan etusivu. Salikartta on osoitteessa /index.html."""
+    return app.send_static_file("etusivu.html")
 
 
 @app.get("/api/edustajat")
@@ -44,7 +73,14 @@ def edustajat():
     """Kaikki edustajat paikkanumerojärjestyksessä.
 
     Valinnaiset suodattimet: ?puolue=sd&vaalipiiri=Helsinki&ministeri=1
+      &sukupuoli=nainen&ika_min=30&ika_max=50&koulutus=maisteri&ammatti=opettaja&haku=nimi
+    Lajittelu: ?lajittelu=ika&laskeva=1
     """
+    a = request.args
+    lajittelu = a.get("lajittelu", "paikka")
+    if lajittelu not in LAJITTELUT:
+        return jsonify({"virhe": f"Tuntematon lajittelu. Käytä: {', '.join(sorted(LAJITTELUT))}"}), 400
+
     tulos = EDUSTAJAT
     if puolue := request.args.get("puolue"):
         tulos = [e for e in tulos if e["party"] == puolue]
@@ -52,7 +88,19 @@ def edustajat():
         tulos = [e for e in tulos if e["constituency"] == vaalipiiri]
     if request.args.get("ministeri") == "1":
         tulos = [e for e in tulos if e["minister"]]
-    return jsonify(sorted(tulos, key=lambda e: e["seatNumber"]))
+
+    loydetyt = filter_members(
+        [tyokalumuoto(e) for e in tulos],
+        gender=a.get("sukupuoli"),
+        min_age=a.get("ika_min", type=int),
+        max_age=a.get("ika_max", type=int),
+        education_query=a.get("koulutus"),
+        occupation_query=a.get("ammatti"),
+        name_query=a.get("haku"),
+    )
+    jarjestetyt = sort_members(loydetyt, sort_by=lajittelu, descending=a.get("laskeva") == "1")
+    kaikki = {e["personNumber"]: e for e in EDUSTAJAT}
+    return jsonify([kaikki[m["personNumber"]] for m in jarjestetyt])
 
 
 @app.get("/api/edustajat/<int:nro>")
