@@ -1,0 +1,381 @@
+/* Salikartta – tyyli (värit ja fontit mallista) */
+:root {
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --border: #E3E6EB;
+  --input-border: #D5D9E0;
+  --ink: #14181F;
+  --ink-2: #3B4250;
+  --muted: #5B6372;
+  --accent: #1D4ED8;
+  --accent-hover: #1E3A8A;
+  --accent-soft: #EEF2FF;
+  --opposition: #B9C0CC;
+  --radius-card: 14px;
+  --radius-ctrl: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+h1, h2 { margin: 0; }
+h1, .logo span { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.01em; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hiljainen { color: var(--muted); }
+.pieni { font-size: 13px; }
+.toissijainen-teksti { color: var(--ink-2); font-size: 14px; }
+
+.otsake {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Yläpalkki ---------- */
+.ylapalkki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.logo:hover { color: var(--ink); }
+.logo span { font-size: 22px; }
+
+.paavalikko { display: flex; flex-wrap: wrap; gap: 4px; }
+.paavalikko a {
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-weight: 500;
+  text-decoration: none;
+}
+.paavalikko a:hover { background: var(--bg); color: var(--ink); }
+.paavalikko a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.haku {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 340px;
+  min-width: 220px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-ctrl);
+  background: var(--surface);
+  color: var(--muted);
+}
+.haku:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.haku input { flex: 1; min-width: 0; border: 0; outline: none; font: inherit; color: var(--ink); background: transparent; }
+
+/* ---------- Asettelu ---------- */
+.asettelu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
+.kortti {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  max-width: 100%;
+}
+
+/* ---------- Suodattimet ---------- */
+.suodattimet { flex: 1 1 300px; min-width: 240px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+.ryhma { display: flex; flex-direction: column; gap: 6px; }
+.puoluelista { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.puolue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.puolue:hover { background: var(--bg); }
+.puolue[aria-pressed="true"] { background: var(--accent-soft); }
+.puolue .pallo { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.puolue .lyhenne { font-weight: 600; width: 44px; }
+.puolue .nimi { flex: 1; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.puolue .lkm { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-ctrl);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+.valinta { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; }
+.valinta input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* ---------- Napit ---------- */
+.nappi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-ctrl);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nappi.ensisijainen { border: 0; background: var(--accent); color: #FFFFFF; }
+.nappi.ensisijainen:hover { background: var(--accent-hover); color: #FFFFFF; }
+.nappi.toissijainen { border: 1px solid var(--input-border); background: var(--surface); color: var(--ink); }
+.nappi.toissijainen:hover { background: var(--bg); color: var(--ink); }
+.nappi:disabled { opacity: 0.5; cursor: not-allowed; }
+.nappi[hidden] { display: none; }
+:is(.nappi, .puolue, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Sali ---------- */
+.sali { flex: 999 1 560px; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+.sali-yla { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sali-yla h1 { font-size: 28px; }
+.sali-yla p { margin: 0; }
+.sali-yla strong { color: var(--ink); }
+
+.salikartta { position: relative; width: 100%; aspect-ratio: 2 / 1.02; }
+
+.paikka {
+  position: absolute;
+  width: 2.3%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.paikka:hover { transform: translate(-50%, -50%) scale(1.25); z-index: 1; }
+.paikka:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 2; }
+.paikka.himmea { opacity: 0.15; }
+.paikka[aria-pressed="true"] { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--ink); z-index: 2; }
+
+.puhemies {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.puhemies .koroke { display: block; width: 96px; height: 14px; border-radius: 4px; background: var(--ink); }
+.puhemies .teksti { font-size: 12px; color: var(--muted); font-weight: 500; }
+.puhemies:hover .koroke { background: var(--ink-2); }
+.puhemies:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.puhemies[aria-pressed="true"] .koroke { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--ink); }
+
+.voimasuhteet { display: flex; flex-direction: column; gap: 8px; }
+.voimasuhteet-luvut { display: flex; justify-content: space-between; font-size: 14px; }
+.palkki { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--opposition); }
+.palkki-hallitus { width: 0; background: var(--ink); transition: width 0.3s; }
+.voimasuhteet p { margin: 0; }
+
+/* ---------- Valittu edustaja ---------- */
+.paneeli { flex: 1 1 300px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+#paneeliSisalto { display: flex; flex-direction: column; gap: 18px; }
+#paneeliSisalto[hidden] { display: none; }
+.henkilo { display: flex; align-items: center; gap: 14px; }
+.henkilo-teksti { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.henkilo-teksti h2 { font-size: 20px; font-weight: 700; }
+.nimikirjaimet {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+}
+.merkki {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+}
+.merkki[hidden] { display: none; }
+.tiedot { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.tiedot dt { font-size: 12px; color: var(--muted); }
+.tiedot dd { margin: 2px 0 0; font-weight: 600; }
+.toiminnot { display: flex; flex-direction: column; gap: 10px; }
+.toiminnot-rivi { display: flex; gap: 10px; }
+.toiminnot-rivi .nappi { flex: 1; }
+.vinkki { margin: 0; border-top: 1px solid var(--border); padding-top: 14px; }
+
+.virhe {
+  max-width: 1440px;
+  margin: 0 auto 24px;
+  padding: 12px 32px;
+  color: #9F1020;
+  font-weight: 600;
+}
+
+/* ---------- Lisäehdot ja edustajalista ---------- */
+.lisaehdot summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.lisaehdot summary::before { content: '+'; width: 20px; color: var(--accent); font-size: 18px; }
+.lisaehdot[open] summary::before { content: '–'; }
+.lisaehdot summary::-webkit-details-marker { display: none; }
+.lisaehdot-sisalto { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.ryhma-ala { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; color: var(--muted); }
+.ryhma-ala input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: var(--radius-ctrl); font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); }
+.ryhma-ala select { font-size: 15px; }
+.ryhma-ala input:focus-visible, .lisaehdot summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ikavali { display: flex; align-items: center; gap: 8px; }
+
+.tiedot .levea { grid-column: 1 / -1; }
+
+.edustajat { flex: 1 1 100%; min-width: 0; padding: 24px 28px; scroll-margin-top: 16px; }
+.edustajat-yla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.edustajat-yla h2 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; }
+.lajittelu { display: flex; align-items: center; gap: 10px; }
+.lajittelu .nappi { white-space: nowrap; }
+.edustajalista { max-height: 520px; overflow-y: auto; border-top: 1px solid var(--border); }
+.listaryhma { position: sticky; top: 0; margin: 0; padding: 10px 8px 6px; background: var(--surface); font-size: 14px; border-bottom: 1px solid var(--border); }
+.edustajarivi {
+  display: grid; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 8px;
+  grid-template-columns: 12px minmax(0, 2fr) 56px 56px minmax(0, 1.3fr) minmax(0, 2fr);
+  border: 0; border-bottom: 1px solid var(--border); background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.edustajarivi:hover { background: var(--bg); }
+.edustajarivi:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.edustajarivi .pallo { width: 12px; height: 12px; border-radius: 50%; }
+.r-nimi, .r-puolue { font-weight: 600; }
+.r-ika { font-variant-numeric: tabular-nums; }
+.r-piiri, .r-ammatti { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Sulkunappi näkyy vain mobiilin alakortissa */
+.paneeli-yla { display: flex; align-items: center; justify-content: space-between; }
+.sulje { display: none; width: 44px; height: 44px; margin: -12px -12px -12px 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
+.sulje:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+
+/* ---------- Mobiili (vaihe 9) ---------- */
+@media (max-width: 720px) {
+  :root { --alapalkki: calc(60px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: var(--alapalkki); }
+  /* Alakortti on sisällön päällä: jätetään tilaa, jotta koko sivun voi vierittää esiin */
+  body:has(.paneeli.auki) { padding-bottom: calc(var(--alapalkki) + 50vh); }
+
+  .ylapalkki { padding: 12px 16px; }
+  .haku { margin-left: 0; flex: 1 1 100%; }
+  .haku input, select { font-size: 16px; } /* iOS ei zoomaa kenttään */
+
+  /* Navigaatio alapalkkiin */
+  .paavalikko {
+    position: fixed; inset: auto 0 0 0; z-index: 20;
+    height: var(--alapalkki); padding: 6px 8px env(safe-area-inset-bottom);
+    flex-wrap: nowrap; background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .paavalikko a { flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 4px; font-size: 14px; }
+
+  .asettelu { padding: 12px 16px 16px; gap: 12px; }
+
+  /* Suodattimet siruiksi */
+  .suodattimet { flex: 1 1 100%; min-width: 0; padding: 14px; flex-flow: row wrap; align-items: center; gap: 10px; }
+  .suodattimet .ryhma { flex: 1 1 100%; min-width: 0; }
+  .suodattimet .ryhma .otsake { display: none; }
+  .suodattimet .ryhma-vaalipiiri { flex: 1 1 100%; }
+  .puoluelista { flex-direction: row; gap: 8px; margin: 0 -14px; padding: 4px 14px; overflow-x: auto; scrollbar-width: none; }
+  .puoluelista::-webkit-scrollbar { display: none; }
+  .puolue { flex: none; min-height: 44px; padding: 0 14px; gap: 8px; border: 1px solid var(--input-border); border-radius: 999px; }
+  .puolue[aria-pressed="true"] { border-color: var(--accent); }
+  .puolue .nimi { display: none; }
+  .puolue .lyhenne { width: auto; }
+  .puolue:focus-visible { outline-offset: -2px; }
+  .valinta { flex: 1 0 auto; white-space: nowrap; }
+  .suodattimet .nappi { flex: 1 0 auto; padding: 0 12px; font-size: 14px; }
+
+  .sali { flex: 1 1 100%; padding: 16px 12px; gap: 14px; }
+  .sali-yla h1 { font-size: 22px; }
+  .paikka { width: 2.6%; }
+  .paikka[aria-pressed="true"] { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--ink); }
+  .puhemies { gap: 2px; padding: 2px 8px; }
+  .puhemies .koroke { width: 56px; height: 8px; }
+
+  /* Valittu edustaja kortiksi näytön alareunaan */
+  .paneeli { display: none; }
+  .paneeli.auki {
+    display: flex; position: fixed; inset: auto 0 var(--alapalkki) 0; z-index: 10;
+    max-height: 50vh; overflow-y: auto; padding: 16px; gap: 12px;
+    border-width: 1px 0 0; border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 24px rgb(20 24 31 / 0.12);
+  }
+  .paneeli-yla { position: absolute; top: 0; right: 0; z-index: 1; }
+  .paneeli-yla .otsake { display: none; }
+  .sulje { display: block; margin: 0; }
+  .henkilo { padding-right: 32px; }
+  #paneeliSisalto { gap: 12px; }
+  .nimikirjaimet { width: 48px; height: 48px; font-size: 17px; }
+  .henkilo-teksti { gap: 0; }
+  .henkilo-teksti h2 { font-size: 18px; }
+  .tiedot { gap: 8px 16px; }
+  .toiminnot { flex-flow: row wrap; }
+  .toiminnot > .nappi { flex: 1; white-space: nowrap; }
+  .toiminnot-rivi { flex: 1.4; }
+  .toiminnot-rivi .nappi { padding: 0 10px; white-space: nowrap; }
+  .vinkki { display: none; }
+
+  .lisaehdot { flex: 1 1 100%; min-width: 0; }
+  .ryhma-ala input, .ryhma-ala select { font-size: 16px; }
+  .edustajat { padding: 16px 12px; }
+  .lajittelu { flex: 1 1 100%; min-width: 0; gap: 8px; }
+  .lajittelu .nappi { padding: 0 10px; }
+  .lajittelu select { flex: 1; min-width: 0; }
+  .edustajarivi { grid-template-columns: 12px minmax(0, 1fr) auto 44px; gap: 10px; }
+  .r-piiri, .r-ammatti { display: none; }
+}
