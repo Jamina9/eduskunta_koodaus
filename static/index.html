@@ -7,8 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
-<script type="module" src="js/salikartta.js"></script>
+<link rel="stylesheet" href="css/style.css?v=2">
+<script type="module">
+  // GitHub Pages pitää tiedostoja selaimen välimuistissa 10 min. Minuuttikohtainen
+  // versio estää vanhan ja uuden JavaScriptin sekoittumisen julkaisun jälkeen.
+  const versio = Math.floor(Date.now() / 60000);
+  import(`./js/salikartta.js?v=${versio}`).catch((virhe) => {
+    console.error(virhe);
+    const el = document.getElementById('virhe');
+    el.textContent = 'Sivun lataus epäonnistui. Päivitä sivu (Ctrl/Cmd + Shift + R).';
+    el.hidden = false;
+  });
+</script>
 </head>
 <body>
   <header class="ylapalkki">

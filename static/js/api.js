@@ -11,7 +11,7 @@ const TUNTEMATON_VARI = '#8A93A3';
 const PUHEMIESPAIKKA = 0;
 
 async function haeJson(polku) {
-  const vastaus = await fetch(polku);
+  const vastaus = await fetch(polku, { cache: 'no-cache' }); // tarkistaa aina, onko data muuttunut
   if (!vastaus.ok) throw new Error(`${polku}: ${vastaus.status} ${vastaus.statusText}`);
   return vastaus.json();
 }

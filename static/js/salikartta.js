@@ -1,5 +1,7 @@
 // Salikartta: salin piirto (vaihe 5) ja paikkanappien toiminta (vaihe 6).
-import { haeEdustajat, haePuolueet, haeVaalipiirit, haeSali, haeKuvalista } from './api.js';
+// Sama ?v=-versio kuin tällä tiedostolla, jotta tiedostot ovat aina samasta julkaisusta.
+const { haeEdustajat, haePuolueet, haeVaalipiirit, haeSali, haeKuvalista } =
+  await import(`./api.js${new URL(import.meta.url).search}`);
 
 const PUHEMIESPAIKKA = 0;
 
@@ -482,7 +484,7 @@ async function kaynnista() {
   } catch (virhe) {
     console.error(virhe);
     const el = $('virhe');
-    el.textContent = 'Tietojen haku epäonnistui. Onko Flask-palvelin käynnissä?';
+    el.textContent = 'Tietojen haku epäonnistui. Päivitä sivu (Ctrl/Cmd + Shift + R).';
     el.hidden = false;
   }
 
