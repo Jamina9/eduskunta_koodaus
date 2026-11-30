@@ -1,5 +1,5 @@
 // Salikartta: salin piirto (vaihe 5) ja paikkanappien toiminta (vaihe 6).
-import { haeEdustajat, haePuolueet, haeVaalipiirit, haeSali } from './api.js';
+import { haeEdustajat, haePuolueet, haeVaalipiirit, haeSali, haeKuvalista } from './api.js';
 
 const PUHEMIESPAIKKA = 0;
 
@@ -7,6 +7,7 @@ const PUHEMIESPAIKKA = 0;
 const tila = {
   edustajat: [],          // paikkajärjestyksessä
   puolueet: new Map(),    // koodi -> { nimi, lyhenne, vari, hallitus, paikat }
+  kuvat: new Set(),       // personNumberit, joilla on kuva
   valittu: null,          // valittu edustaja
   // Suodattimet (vaihe 7). Muuta näitä vain asetaSuodatin()-funktiolla.
   puolue: null,           // puoluekoodi, esim. 'sd', tai null = kaikki
@@ -66,6 +67,22 @@ const puolueOf = (e) =>
   tila.puolueet.get(e.party) ?? { nimi: e.party, lyhenne: e.party.toUpperCase(), vari: '#8A93A3' };
 
 const koko_nimi = (e) => `${e.first} ${e.last}`;
+/** Edustajan kuva, tai sukupuolen mukainen tyhjä kuva, tai null (nimikirjaimet). */
+function kuvaOsoite(e) {
+  if (tila.kuvat.has(e.personNumber)) return `kuvat/edustajat/${e.personNumber}.jpg`;
+  return { mies: 'kuvat/tyhja-mies.jpg', nainen: 'kuvat/tyhja-nainen.jpg' }[e.sukupuoli] ?? null;
+}
+
+/** Puolueen tunnus. Koristeellinen: puolueen nimi on aina tekstinä vieressä. */
+function puoluelogo(koodi) {
+  const img = document.createElement('img');
+  img.className = 'logo-kuva';
+  img.src = `kuvat/puolueet/${koodi}.jpg`;
+  img.alt = '';
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+
 const nimikirjaimet = (e) => `${e.first[0] ?? ''}${e.last[0] ?? ''}`.toUpperCase();
 
 /** Tumma vai valkoinen teksti taustavärin päälle (WCAG-suhteellinen kirkkaus). */
@@ -258,13 +275,22 @@ function paivitaPaneeli() {
 
   const p = puolueOf(e);
   const kuva = $('pKuva');
-  // Kuvat tulevat Edlan tehtävästä; siihen asti nimikirjaimet puolueen värillä.
+  // Nimikirjaimet puolueen värillä näkyvät, jos kuvaa ei ole tai se ei lataudu.
   kuva.textContent = nimikirjaimet(e);
   kuva.style.background = p.vari;
   kuva.style.color = tekstivari(p.vari);
 
+  const osoite = kuvaOsoite(e);
+  if (osoite) {
+    const img = document.createElement('img');
+    img.src = osoite;
+    img.alt = '';
+    img.addEventListener('error', () => img.remove());
+    kuva.append(img);
+  }
+
   $('pNimi').textContent = koko_nimi(e);
-  $('pPuolue').textContent = p.nimi;
+  $('pPuolue').replaceChildren(puoluelogo(e.party), p.nimi);
 
   const puhemies = e.seatNumber === PUHEMIESPAIKKA;
   $('pMinisteri').hidden = !(e.minister || puhemies);
@@ -362,7 +388,9 @@ function piirraLista() {
     if (nimi && nimi !== ryhma) {
       ryhma = nimi;
       const lkm = osumat.filter((x) => RYHMAT[tila.lajittelu](x) === nimi).length;
-      palat.push(el('h3', 'listaryhma', `${nimi} (${lkm})`));
+      const otsikko = el('h3', 'listaryhma', `${nimi} (${lkm})`);
+      if (tila.lajittelu === 'puolue') otsikko.prepend(puoluelogo(e.party));
+      palat.push(otsikko);
     }
     const p = puolueOf(e);
     const nappi = el('button', 'edustajarivi');
@@ -410,7 +438,7 @@ function piirraPuolueet() {
     const lyhenne = Object.assign(document.createElement('span'), { className: 'lyhenne', textContent: p.lyhenne });
     const nimi = Object.assign(document.createElement('span'), { className: 'nimi', textContent: p.nimi });
     const lkm = Object.assign(document.createElement('span'), { className: 'lkm', textContent: p.paikat });
-    nappi.append(pallo, lyhenne, nimi, lkm);
+    nappi.append(pallo, puoluelogo(koodi), lyhenne, nimi, lkm);
     lista.append(nappi);
   }
 }
@@ -432,9 +460,10 @@ function piirraVoimasuhteet(sali) {
 
 async function kaynnista() {
   try {
-    const [edustajat, puolueet, vaalipiirit, sali] = await Promise.all([
-      haeEdustajat(), haePuolueet(), haeVaalipiirit(), haeSali(),
+    const [edustajat, puolueet, vaalipiirit, sali, kuvalista] = await Promise.all([
+      haeEdustajat(), haePuolueet(), haeVaalipiirit(), haeSali(), haeKuvalista(),
     ]);
+    tila.kuvat = new Set(kuvalista);
     tila.edustajat = edustajat;
     tila.puolueet = new Map(puolueet.map((p) => [p.koodi, p]));
 

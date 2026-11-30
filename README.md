@@ -30,12 +30,13 @@ eduskunta_koodaus/
 ├── app.py                # Flask-palvelin + REST-rajapinta
 ├── test_app.py           # rajapinnan testit
 ├── requirements.txt
-├── mps.json              # DATA: 200 kansanedustajaa (kurssin datapaketti)
-├── puolueet.json         # puolueiden nimet, lyhenteet ja värit
-├── seating.json          # istumajärjestys mps.json:sta johdettuna
+├── data/mps.json              # DATA: 200 kansanedustajaa (kurssin datapaketti)
+├── data/puolueet.json         # puolueiden nimet, lyhenteet ja värit
+├── data/seating.json          # istumajärjestys mps.json:sta johdettuna
 ├── sorttaus.py           # Kassun haku- ja lajittelutyökalu (myös komentorivillä)
-├── seating_enriched.json # sorttaus.py:n Wikidatasta hakemat lisätiedot
+├── data/seating_enriched.json # sorttaus.py:n Wikidatasta hakemat lisätiedot
 ├── static/
+│   ├── kuvat/            # puoluetunnukset, edustajakuvat, tyhjät kuvat
 │   ├── etusivu.html      # Jaminan etusivu
 │   ├── index.html        # Salikartta-sivu
 │   ├── css/style.css
@@ -51,7 +52,7 @@ eduskunta_koodaus/
 - **`mps.json`** on kurssin datapaketti (https://users.metropolia.fi/~peterh/mps.json). Kentät: `personNumber, seatNumber, first, last, party, minister, picture, twitter, bornYear, constituency`.
 - Data on **vaalikaudelta 2019–2023**, joten hallituspuolueet ovat SDP, KESK, VIHR, VAS ja RKP. Hallitusta ei ole kovakoodattu, vaan se päätellään datasta: hallituspuolue on puolue, jolla on vähintään yksi ministeri.
 - `seatNumber` 0 on puhemies. Paikat 1–199 kulkevat salissa rivi kerrallaan edestä taakse ja vasemmalta oikealle.
-- Edustajien kuvat (`picture`) eivät aukea eduskunnan palvelimelta, joten sivu näyttää toistaiseksi nimikirjaimet.
+- Kuvat: 129 edustajalla on kuva (Edlan paketti, yhdistetty `personNumber`illa ja pienennetty). Muille 71:lle näytetään tyhjä kuva sukupuolen mukaan. Paketti on nykyiseltä vaalikaudelta, joten kaikkia 2019–2023 edustajia siinä ei ole.
 
 - **`seating_enriched.json`** on Kassun `sorttaus.py`:n tuottama: `sukupuoli, syntymaaika, ika, vaalipiiri, koulutus, ammatti` (Wikidata, haettu 30.11.2026). Ikä on hakupäivän ikä, joten päivitä tiedosto tarvittaessa: `python sorttaus.py` → valinta 10.
 - Vaalipiiri näytetään aina kurssin datasta, koska Wikidatassa se voi olla myöhemmältä vaalikaudelta. Koulutus puuttuu Wikidatasta 115 edustajalta, ja muu ammatti kuin poliitikko löytyy 70:ltä.
@@ -104,5 +105,5 @@ window.salikartta.tyhjennaSuodattimet();
 | Ammattihaku | ID 11 | ✅ |
 | Jaminan etusivu | – | ✅ |
 | Mobiilinäkymä | – | ✅ |
-| Edustajien kuvat | – | 🔜 (Edla) |
+| Edustajien kuvat ja puoluetunnukset | ID 5 / ID 12 (osittain) | ✅ |
 | Kahden edustajan vertailu | ID 10 | 🔜 sprintti 3 |
