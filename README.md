@@ -98,7 +98,7 @@ window.salikartta.tyhjennaSuodattimet();
 | Datan integrointi (Flask + REST) | – | ✅ |
 | Salikartta paikkanumeron mukaan | ID 14 | ✅ |
 | Hallitus/oppositio salikartassa | ID 9 (salikarttaosuus) | ✅ |
-| Ministerit omana listanaan | ID 9 / ID 6 | 🔜 |
+| Ministerit listana ("Vain ministerit" -suodatin) | ID 9 | ✅ |
 | Edustajalista vaalipiireittäin, puolueen mukaan rajattuna | ID 1 | ✅ |
 | Suodattimet: puolue, vaalipiiri, ikä, sukupuoli, nimi | ID 3 | ✅ |
 | Ammattihaku | ID 11 | ✅ |
