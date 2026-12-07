@@ -12,6 +12,12 @@ Linkki näyttää aina `main`-haaran uusimman version, eikä sen katsomiseen tar
 
 > Sivu julkaistaan GitHub Pagesilla (`main`, kansio `/ (root)`) ja päivittyy 1–2 minuutissa, kun `main` muuttuu.
 
+### Demo: Tilastot-sivu
+
+**https://claude.ai/artifact/UGq4NhE1pxHE858CSQtVcZ**
+
+Kokeilu tulevasta Tilastot-sivusta (sprintti 4): äänestykset salikartalla, puolueiden samanmielisyys, läsnäolo, puheenvuorot, ikä ja sukupuoli. Data on haettu Eduskunnan avoimesta datasta (avoindata.eduskunta.fi, CC BY 4.0) vaalikaudelta 2019–2023. Demo ei vielä ole osa sovellusta.
+
 ## Tiimi
 
 | Rooli | Nimi |
