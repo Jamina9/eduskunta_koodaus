@@ -20,11 +20,15 @@ Kokeilu tulevasta Tilastot-sivusta (sprintti 4): äänestykset salikartalla, puo
 
 ## Tiimi
 
+Roolit vaihtuvat sprinteittäin. Sprintti 3 (30.11.–6.12.2026):
+
 | Rooli | Nimi |
 |---|---|
-| Product Owner | Julia Nirhamo |
-| Scrum Master | Kasperi Toivio |
-| Kehittäjät | Edla Vensu, Jamina Mäkinen, Aleksi Manssila |
+| Product Owner | Aleksi Manssila |
+| Scrum Master | Julia Nirhamo |
+| Kehittäjät | Edla Vensu, Jamina Mäkinen, Kasperi Toivio |
+
+Aiemmin: sprintti 1 PO Kasperi Toivio, SM Jamina Mäkinen; sprintti 2 PO Julia Nirhamo, SM Kasperi Toivio.
 
 Product backlog, sprint backlogit ja retrot ovat tiimin Excelissä *Scrum pohjat.xlsx*.
 
