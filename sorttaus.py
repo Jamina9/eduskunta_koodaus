@@ -7,8 +7,9 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-INPUT_FILE = Path("seating.json")
-OUTPUT_FILE = Path("seating_enriched.json")
+DATA = Path(__file__).parent / "data"
+INPUT_FILE = DATA / "seating.json"
+OUTPUT_FILE = DATA / "seating_enriched.json"
 WIKIDATA_ENDPOINT = "https://query.wikidata.org/sparql"
 USER_AGENT = "EduskuntaSeatingEnricher/1.1 (Python urllib)"
 

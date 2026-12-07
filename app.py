@@ -10,16 +10,17 @@ from flask import Flask, abort, jsonify, request
 from sorttaus import filter_members, sort_members  # Kassun lajittelutyökalu
 
 HAKEMISTO = Path(__file__).parent
+DATA = HAKEMISTO / "data"
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 app.json.ensure_ascii = False  # ääkköset sellaisenaan JSON-vastauksiin
 
-with open(HAKEMISTO / "mps.json", encoding="utf-8") as f:
+with open(DATA / "mps.json", encoding="utf-8") as f:
     EDUSTAJAT = json.load(f)
 
 # Kassun työkalun Wikidatasta hakemat lisätiedot (python sorttaus.py).
 # Sivu toimii myös ilman tiedostoa, silloin lisätiedot ovat tyhjiä.
-LISATIETOTIEDOSTO = HAKEMISTO / "seating_enriched.json"
+LISATIETOTIEDOSTO = DATA / "seating_enriched.json"
 LISATIEDOT = {}
 if LISATIETOTIEDOSTO.exists():
     with open(LISATIETOTIEDOSTO, encoding="utf-8") as f:
@@ -37,7 +38,7 @@ LAJITTELUT = {"paikka", "sukunimi", "ika", "sukupuoli", "puolue", "vaalipiiri"}
 
 # Puoluekoodi -> {nimi, lyhenne, vari}. Sama tiedosto on käytössä myös
 # selaimessa, kun sivua katsotaan ilman palvelinta (ks. static/js/api.js).
-with open(HAKEMISTO / "puolueet.json", encoding="utf-8") as f:
+with open(DATA / "puolueet.json", encoding="utf-8") as f:
     PUOLUEET = json.load(f)
 TUNTEMATON_VARI = "#8A93A3"
 

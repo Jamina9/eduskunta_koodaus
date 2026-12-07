@@ -2,7 +2,7 @@
 //
 // 1. Flask-palvelin käynnissä (flask --app app run) -> REST-rajapinta /api/...
 // 2. Ei palvelinta (esim. GitHub Pages tai raw.githack -esikatselu)
-//    -> luetaan mps.json ja puolueet.json suoraan repon juuresta ja lasketaan
+//    -> luetaan mps.json ja puolueet.json suoraan data-kansiosta ja lasketaan
 //       samat tiedot selaimessa. Logiikka vastaa app.py:tä.
 //
 // Muu koodi ei tiedä, kumpi tila on käytössä: funktiot palauttavat saman muotoisen datan.
@@ -11,7 +11,7 @@ const TUNTEMATON_VARI = '#8A93A3';
 const PUHEMIESPAIKKA = 0;
 
 async function haeJson(polku) {
-  const vastaus = await fetch(polku);
+  const vastaus = await fetch(polku, { cache: 'no-cache' }); // tarkistaa aina, onko data muuttunut
   if (!vastaus.ok) throw new Error(`${polku}: ${vastaus.status} ${vastaus.statusText}`);
   return vastaus.json();
 }
@@ -23,9 +23,9 @@ let paikallinen = null;
 function paikallinenData() {
   paikallinen ??= (async () => {
     const [mps, puolueTaulu, lisatiedot] = await Promise.all([
-      haeJson('../mps.json'),
-      haeJson('../puolueet.json'),
-      haeJson('../seating_enriched.json').catch(() => []), // sivu toimii ilmankin
+      haeJson('../data/mps.json'),
+      haeJson('../data/puolueet.json'),
+      haeJson('../data/seating_enriched.json').catch(() => []), // sivu toimii ilmankin
     ]);
     // Kassun työkalun hakemat lisätiedot samalla tavalla kuin app.py:ssä
     const lisat = new Map(lisatiedot.map((m) => [m.hetekaId, m]));
@@ -92,5 +92,7 @@ async function hae(apiPolku, avain) {
 export const haeEdustajat = () => hae('edustajat', 'edustajat');
 export const haePuolueet = () => hae('puolueet', 'puolueet');
 export const haeVaalipiirit = () => hae('vaalipiirit', 'vaalipiirit');
+// Lista edustajista (personNumber), joilla on kuva static/kuvat/edustajat-kansiossa
+export const haeKuvalista = () => haeJson('kuvat/edustajat.json').catch(() => []);
 export const haeSali = () => hae('sali', 'sali');
 export const tietolahde = () => tila;
